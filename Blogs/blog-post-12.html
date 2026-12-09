@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How I built a Central Bank of Lesotho-aligned regulatory reporting system: snapshot-isolated Basel calculations, ECL/IFRS 9, a React dashboard, and a full Docker stack.">
+    <title>Building a regulatory reporting system that a bank can actually trust</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="../site.css" rel="stylesheet">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="shell">
+      <header class="masthead">
+        <a class="identity" href="../index.html"><span>Lauren</span><span>Qokolo</span><small>Software engineer</small></a>
+        <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false">Menu</button>
+        <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+          <a href="../index.html">Home</a>
+          <a href="../Pages/projects.html">Projects</a>
+          <a href="../Pages/blog.html" aria-current="page">Writing</a>
+          <a href="../Pages/work.html">Experience</a>
+          <a href="../Pages/about.html">About</a>
+          <a href="../Pages/contact.html">Contact</a>
+        </nav>
+        <a class="rail-foot" href="https://www.linkedin.com/in/lauren-qokolo-666204333" target="_blank" rel="noopener">LinkedIn profile</a>
+      </header>
+
+      <main id="main">
+        <section class="page-head" aria-labelledby="page-title">
+          <p class="kicker"><a href="../Pages/blog.html">Writing</a></p>
+          <h1 id="page-title">Building a regulatory reporting system that a bank can actually trust</h1>
+        </section>
+
+        <section class="section" aria-labelledby="article-title">
+          <h2 id="article-title" class="visually-hidden">Article</h2>
+          <article class="article">
+            <p><em>I built an end-to-end regulatory reporting automation system aligned to the Central Bank of Lesotho (CBL). It ingests core-banking data, calculates capital and liquidity ratios, measures credit risk, and presents the results in a dashboard a compliance officer can read. This post is about the engineering decisions that make a system like this trustworthy, not just functional. Source: <a href="https://github.com/DevnProgg/Regulatory-Reporting-Automation-System" target="_blank" rel="noopener">github.com/DevnProgg/Regulatory-Reporting-Automation-System</a>.</em></p>
+            <hr/>
+
+            <figure>
+              <img src="../assets/images/regulatory-reporting-dashboard.png" alt="CBL regulatory reporting dashboard showing CAR, LCR, NPL and ECL metrics against Central Bank of Lesotho minimums" style="width:100%;border-radius:8px;border:1px solid #e5e7eb;">
+              <figcaption>The CBL dashboard: capital adequacy, liquidity coverage, NPL exposure and ECL, each measured against the regulator's minimums.</figcaption>
+            </figure>
+
+            <h2>The problem: regulatory reporting is a data-engineering problem in disguise</h2>
+            <p>Banks do not struggle with regulatory reporting because the formulas are mysterious. Capital adequacy ratio, liquidity coverage ratio, non-performing loan ratios, expected credit loss &mdash; the definitions are published. The real struggle is operational: the numbers come from core-banking data that is messy, the calculations have to be reproducible months later, and a wrong figure is not a bug you patch in the next sprint. It is a compliance failure.</p>
+            <p>I wanted to build something that treated those constraints as first-class requirements. The result is a Lesotho/CBL-aligned system that turns transactional data into the ratios a regulator actually asks for: CAR, CET1 and Tier 1 capital ratios, LCR, NPL exposure summaries, and IFRS 9 expected credit loss &mdash; all reported in LSL (Maloti) and measured against CBL minimums (CAR 15%, Tier 1 10%, CET1 8%, LCR 100%).</p>
+
+            <h2>The design decision that mattered most: snapshot isolation</h2>
+            <p>The easiest way to build a reporting system is to calculate against live tables. It is also the easiest way to produce a number you can never explain. If the underlying data changes, yesterday's report silently becomes unreproducible.</p>
+            <p>Instead, every run is tied to a <code>snapshot_date</code> and a <code>calculation_type</code> (bi-weekly, monthly, annual). The calculation engine reads from a snapshot, writes metrics and an audit record for that snapshot, and is idempotent per <code>(snapshot_date, calculation_type)</code>. Re-running a period deletes the previous metrics for that snapshot before writing new ones, so a rerun produces one clean result rather than double-counted rows. That one choice does more for auditability than any amount of logging after the fact.</p>
+
+            <h2>The calculations, and the domain details behind them</h2>
+            <p>The engine is a Spring Boot batch job, which fits the problem: regulatory calculations are periodic, ordered, and need a clear start/end with an audit trail. Each run computes the full picture:</p>
+            <ul>
+              <li><strong>Capital adequacy (CAR/CET1/Tier 1).</strong> Risk-weighted assets are calculated per exposure, with Lesotho-specific handling (including SME/retail balances and local exposure types), then compared against qualifying capital components.</li>
+              <li><strong>Liquidity coverage ratio (LCR).</strong> HQLA is computed from market value, haircuts and liquidity level (not a naive sum of a level field), and net cash outflows apply the 75% inflow cap. That distinction is exactly the kind of detail that separates a demo from a defensible number.</li>
+              <li><strong>NPL exposure.</strong> Loans are classified by days past due (Standard 0&ndash;30, Watch 31&ndash;60, Substandard 61&ndash;90, Doubtful 91&ndash;180, Loss 180+) and NPLs are counted on both the DPD and the classification signal, null-safe.</li>
+              <li><strong>ECL / IFRS 9.</strong> Exposures are staged (Substandard &rarr; Stage 2; Doubtful/Loss/90+ DPD &rarr; Stage 3) with conservative CBL-aligned floors, so the provision reflects credit deterioration rather than a single flat percentage.</li>
+            </ul>
+            <p>None of these are exotic formulas. The value is in making them consistent, null-safe, and tied to a snapshot you can point to later.</p>
+
+            <h2>The shape of the system</h2>
+            <p>The system is deliberately split by responsibility:</p>
+            <ul>
+              <li><strong>PostgreSQL</strong> holds the canonical schema (<code>cbs</code>, <code>source</code>, <code>read</code>, <code>snapshots</code>, <code>metrics</code> schemas) &mdash; the single source of truth.</li>
+              <li><strong>Calculation engine</strong> (Spring Boot, Java 21) runs the batch calculations and exposes a trigger/status API.</li>
+              <li><strong>Core API</strong> (Spring Boot, Java 21) serves the dashboard, snapshot history, metric drill-down, and report export, and proxies calculation triggers to the engine.</li>
+              <li><strong>React/Vite dashboard</strong> shows CAR/CET1/Tier 1/LCR/NPL/ECL against CBL minimums, with portfolio and liquidity views and CSV/XML/PDF export (print-to-PDF, so there is no fragile server-side PDF dependency).</li>
+              <li><strong>RabbitMQ</strong> carries calculation events, wired as best-effort so a missing broker never blocks a calculation &mdash; the numbers come first.</li>
+              <li><strong>A Lesotho-realistic data simulator</strong> seeds customers, loans, capital components, liquidity assets and cash flows (LSL/ZAR, local districts and names, SME/microfinance/retail/corporate portfolios) so the whole system can be exercised end to end.</li>
+            </ul>
+            <p>Everything runs as one Docker Compose stack (<code>db</code>, <code>rabbitmq</code>, <code>calculation-engine</code>, <code>core-api</code>, <code>frontend</code>), with the simulator as a one-shot seed profile. One command brings the system up; one command loads it with realistic data.</p>
+
+            <h2>What building this reinforced</h2>
+            <p>The through-line is that in regulated domains, correctness is a property of the whole system, not of a single function. A ratio formula can be right and the system can still be wrong if a rerun double-counts, if a live-table read drifts, or if a missing message broker stops the calculation from running at all. The useful work was in the unglamorous parts: idempotency, null-safety, explicit assumptions, a schema that owns the data model, and a deployment that starts the same way every time.</p>
+            <p>That is the kind of software I like building: where the engineering decisions map directly to whether someone can trust the output.</p>
+            <hr/>
+            <p><em>Stack: Java 21, Spring Boot (batch), PostgreSQL, RabbitMQ, React, Vite, Docker Compose. Domain: Central Bank of Lesotho regulatory reporting (capital adequacy, LCR, NPL, IFRS 9 ECL).</em></p>
+          </article>
+        </section>
+
+        <footer class="site-footer">
+          <p>&copy; 2026 Lauren Qokolo</p>
+          <a href="../Pages/blog.html">All posts</a>
+        </footer>
+      </main>
+    </div>
+    <script src="../site.js"></script>
+  </body>
+</html>
