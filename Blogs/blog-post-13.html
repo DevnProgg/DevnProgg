@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How I built Property Intelligence Platform (PIP), an independent enterprise MVP for property oversight, lease compliance, rental revenue assurance and operational intelligence in Lesotho.">
+    <title>From an institutional challenge to a working enterprise solution: Building Property Intelligence Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="../site.css" rel="stylesheet">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="shell">
+      <header class="masthead">
+        <a class="identity" href="../index.html"><span>Lauren</span><span>Qokolo</span><small>Software engineer</small></a>
+        <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false">Menu</button>
+        <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+          <a href="../index.html">Home</a>
+          <a href="../Pages/projects.html">Projects</a>
+          <a href="../Pages/blog.html" aria-current="page">Writing</a>
+          <a href="../Pages/work.html">Experience</a>
+          <a href="../Pages/about.html">About</a>
+          <a href="../Pages/contact.html">Contact</a>
+        </nav>
+        <a class="rail-foot" href="https://www.linkedin.com/in/lauren-qokolo-666204333" target="_blank" rel="noopener">LinkedIn profile</a>
+      </header>
+
+      <main id="main">
+        <section class="page-head" aria-labelledby="page-title">
+          <p class="kicker"><a href="../Pages/blog.html">Writing</a></p>
+          <h1 id="page-title">From an institutional challenge to a working enterprise solution: Building Property Intelligence Platform</h1>
+        </section>
+
+        <section class="section" aria-labelledby="article-title">
+          <h2 id="article-title" class="visually-hidden">Article</h2>
+          <article class="article">
+            <p><em>An independent engineering initiative exploring how software can improve property oversight, lease compliance, rental revenue assurance and operational intelligence in Lesotho.</em></p>
+            <p><strong>By Lauren Qokolo | Software Engineer</strong></p>
+            <hr/>
+
+            <h2>1. Introduction: Engineering Beyond the Application</h2>
+            <p>One of the things I find most interesting about software engineering is the opportunity to solve problems that extend beyond the application itself.</p>
+            <p>A software system becomes particularly valuable when it addresses an operational challenge, improves an existing process or gives an organization information it previously struggled to access.</p>
+            <p>Recently, I came across publicly communicated concerns surrounding industrial property management in Lesotho, particularly rental arrears, unauthorized property use and the effective utilization of industrial facilities.</p>
+            <p>The Lesotho National Development Corporation (LNDC) publicly raised concerns about these issues, including approximately M50 million in outstanding rental payments reported in July 2026.</p>
+            <p>This raised an interesting engineering question:</p>
+            <p><strong>How could technology help an institution manage a substantial property portfolio while maintaining visibility into its financial performance, contractual obligations, occupancy and tenant compliance?</strong></p>
+            <p>I decided to investigate the problem and develop a working software solution.</p>
+            <p>The result is the Property Intelligence Platform (PIP).</p>
+            <p>PIP is an independently developed enterprise software MVP designed to demonstrate how a centralized platform could strengthen property oversight, improve revenue accountability and provide management with more actionable operational intelligence.</p>
+            <p>This article explores the problem, the proposed solution, its architecture, implementation decisions, current capabilities and future development opportunities.</p>
+
+            <h2>2. Understanding the Problem</h2>
+            <p>Property management at an institutional scale involves considerably more than recording property addresses and collecting rental payments.</p>
+            <p>An institution managing industrial, commercial and residential facilities needs to maintain visibility across several interconnected operational areas.</p>
+
+            <h3>2.1 Rental revenue and arrears</h3>
+            <p>Rental obligations need to be tracked against actual payments.</p>
+            <p>Without reliable reconciliation, organizations can struggle to establish:</p>
+            <ul>
+              <li>Which tenants have outstanding balances.</li>
+              <li>How long payments have been overdue.</li>
+              <li>Whether partial payments have been correctly allocated.</li>
+              <li>Which accounts require recovery follow-ups.</li>
+              <li>How much revenue has actually been collected.</li>
+              <li>Which accounts are repeatedly defaulting.</li>
+            </ul>
+            <p>Simply knowing the total outstanding balance is insufficient.</p>
+            <p>Management needs to understand the composition of the arrears, their aging, their distribution and the progress of recovery efforts.</p>
+
+            <h3>2.2 Unauthorized property use</h3>
+            <p>A lease agreement establishes the contractual relationship between a property owner and its tenant.</p>
+            <p>However, recording the agreement does not automatically guarantee that the property is being used according to its contractual conditions.</p>
+            <p>For example, a facility allocated for manufacturing could potentially be used for another commercial activity without the appropriate authorization.</p>
+            <p>Unauthorized subletting and activities inconsistent with lease agreements can introduce additional contractual, operational and revenue risks.</p>
+            <p>A system therefore needs to connect contractual information with actual inspection findings.</p>
+
+            <h3>2.3 Property utilization</h3>
+            <p>Industrial properties represent important economic assets.</p>
+            <p>Vacant facilities, underutilized factory shells and properties occupied by businesses that are not operating as intended can affect the institution's ability to facilitate productive investment.</p>
+            <p>Management needs visibility into:</p>
+            <ul>
+              <li>Available facilities.</li>
+              <li>Occupied facilities.</li>
+              <li>Actual utilization.</li>
+              <li>Tenant operational status.</li>
+              <li>Properties requiring intervention.</li>
+              <li>Facilities that could potentially be allocated to other investors.</li>
+            </ul>
+
+            <h3>2.4 Fragmented operational information</h3>
+            <p>Property records, lease documents, payment information, inspection findings and compliance investigations are closely related.</p>
+            <p>When these records are disconnected, answering seemingly simple management questions can require several manual processes.</p>
+            <p>PIP was designed around the idea that these operational areas should be connected.</p>
+
+            <h2>3. Introducing Property Intelligence Platform</h2>
+            <p>Property Intelligence Platform is an integrated property oversight and revenue assurance application.</p>
+            <p>Its central objective is to establish a unified operational picture of a property portfolio.</p>
+            <p>Rather than treating property records, tenants, leases, payments and inspections as independent records, PIP connects them through a shared data model.</p>
+            <p>The platform currently includes:</p>
+            <ol>
+              <li>Property portfolio management.</li>
+              <li>Tenant and company management.</li>
+              <li>Lease and contract administration.</li>
+              <li>Rental revenue management.</li>
+              <li>Property inspections.</li>
+              <li>Compliance case management.</li>
+              <li>Property utilization monitoring.</li>
+              <li>Executive dashboards and reporting.</li>
+              <li>Audit logging and access management.</li>
+              <li>A deterministic property intelligence assistant.</li>
+            </ol>
+            <p>The application is backed by a functional API and relational database.</p>
+            <p>It is designed as a modular enterprise application rather than a collection of disconnected frontend interfaces.</p>
+
+            <h2>4. Property Portfolio Management</h2>
+            <p>The property registry provides the foundation for the platform.</p>
+            <p>Each property has a centralized record containing its identifying information, classification, location, physical characteristics, occupancy information and associated operational records.</p>
+            <p>The system supports different property categories, including:</p>
+            <ul>
+              <li>Industrial properties.</li>
+              <li>Commercial properties.</li>
+              <li>Residential properties.</li>
+              <li>Warehouses.</li>
+              <li>Offices.</li>
+              <li>Vacant land.</li>
+            </ul>
+            <p>Properties can be created, updated, viewed and archived.</p>
+            <p>The application also provides an interactive geographical view using Leaflet and OpenStreetMap.</p>
+            <p>This makes it possible to visualize the distribution of properties and navigate from a geographical marker to the relevant property record.</p>
+            <p>The geographical dataset currently uses synthetic coordinates for demonstration purposes.</p>
+            <p>The underlying architecture can be extended to support more advanced spatial analysis using PostGIS.</p>
+
+            <h2>5. Tenant and Lease Management</h2>
+            <p>Property information becomes more useful when connected to the organizations occupying the facilities.</p>
+            <p>PIP includes a tenant registry that maintains company information, contact details, business classifications and associated properties.</p>
+            <p>The lease management module builds on this relationship.</p>
+            <p>Each lease captures:</p>
+            <ul>
+              <li>Contractual parties.</li>
+              <li>Associated property.</li>
+              <li>Commencement and expiry dates.</li>
+              <li>Rental obligations.</li>
+              <li>Billing frequency.</li>
+              <li>Escalation terms.</li>
+              <li>Permitted business activities.</li>
+              <li>Contractual restrictions.</li>
+              <li>Supporting documents.</li>
+              <li>Lease amendments.</li>
+            </ul>
+            <p>The platform also tracks lease expiry and makes contractual information accessible from the associated property and tenant records.</p>
+            <p>One important design consideration was historical integrity.</p>
+            <p>Lease amendments should not simply overwrite the previous contractual state. An institution needs to retain visibility into how contractual arrangements have changed over time.</p>
+
+            <h2>6. Rental Revenue Assurance</h2>
+            <p>Financial accountability is one of the most important aspects of PIP.</p>
+            <p>The finance module was designed to go beyond displaying rental balances.</p>
+            <p>It implements rental schedules, invoices, payment recording, explicit payment allocations, arrears calculations and recovery activities.</p>
+
+            <h3>6.1 Rental schedule generation</h3>
+            <p>Rental obligations are generated from lease terms.</p>
+            <p>The financial service logic supports billing periods and rental escalation calculations.</p>
+            <p>This reduces reliance on manually calculating recurring rental obligations.</p>
+
+            <h3>6.2 Payment recording and reconciliation</h3>
+            <p>Payments are recorded against identifiable tenant and lease accounts.</p>
+            <p>A payment can be allocated explicitly to outstanding invoices.</p>
+            <p>This is important because a tenant may have several outstanding rental obligations.</p>
+            <p>A payment should not simply reduce an arbitrary tenant balance.</p>
+            <p>The system therefore maintains explicit payment allocation records.</p>
+            <p>It also includes duplicate external payment reference protection.</p>
+
+            <h3>6.3 Arrears monitoring</h3>
+            <p>The platform calculates outstanding balances and provides arrears aging information.</p>
+            <p>Management can use this information to identify overdue accounts, understand how long balances have remained outstanding and prioritize recovery activities.</p>
+
+            <h3>6.4 Recovery tracking</h3>
+            <p>Outstanding accounts can be associated with recovery activities and follow-ups.</p>
+            <p>This creates a record of the actions taken to recover outstanding payments.</p>
+
+            <h3>6.5 Financial data integrity</h3>
+            <p>An important engineering decision was to use PostgreSQL numeric fields and Python <code>Decimal</code> calculations for monetary values.</p>
+            <p>Financial calculations should not depend on floating-point arithmetic, which can introduce precision errors.</p>
+            <p>The finance module was also tested through API-level payment allocation and reporting smoke checks.</p>
+
+            <h2>7. Property Inspections and Compliance Monitoring</h2>
+            <p>This is one of the most important areas of differentiation within PIP.</p>
+            <p>A lease management system can tell an institution what a tenant is authorized to do.</p>
+            <p>An inspection system can help establish what is actually happening at the property.</p>
+            <p>PIP includes inspection scheduling, property-linked checklists, outcome and risk information, and evidence upload metadata.</p>
+            <p>Inspectors can record findings against specific properties.</p>
+            <p>The inspection workflow supports questions relating to:</p>
+            <ul>
+              <li>Property occupancy.</li>
+              <li>Tenant identity.</li>
+              <li>Observed business activity.</li>
+              <li>Intended property use.</li>
+              <li>Potential unauthorized subletting.</li>
+              <li>Property utilization.</li>
+              <li>Unauthorized modifications.</li>
+              <li>Maintenance and safety concerns.</li>
+            </ul>
+            <p>Inspection findings can trigger the creation of compliance cases.</p>
+
+            <h3>Compliance investigation workflow</h3>
+            <p>A compliance case provides a structured process for investigating a potential contractual or operational violation.</p>
+            <p>Cases contain information about:</p>
+            <ul>
+              <li>The associated property.</li>
+              <li>The tenant.</li>
+              <li>The relevant lease.</li>
+              <li>The reported issue.</li>
+              <li>Supporting evidence.</li>
+              <li>Assigned officers.</li>
+              <li>Case status.</li>
+              <li>Investigation history.</li>
+              <li>Resolution information.</li>
+            </ul>
+            <p>The objective is to connect evidence, investigation and management action.</p>
+            <p>Importantly, an automated finding should never be treated as proof of wrongdoing.</p>
+            <p>Potential violations require appropriate human investigation and authorized decisions.</p>
+
+            <h2>8. Property Utilization Monitoring</h2>
+            <p>PIP includes a utilization module for recording and viewing property utilization information.</p>
+            <p>The purpose is to help management distinguish between physical occupancy and productive operational use.</p>
+            <p>For example, a factory can be occupied without necessarily being fully utilized.</p>
+            <p>The distinction matters when assessing whether industrial facilities are supporting their intended economic purpose.</p>
+            <p>The current MVP provides foundational utilization records and associated views.</p>
+            <p>More advanced utilization analysis, verification and historical forecasting remain opportunities for subsequent development.</p>
+
+            <h2>9. Executive Dashboards and Reporting</h2>
+            <p>Enterprise systems should make operational information accessible to the people responsible for making decisions.</p>
+            <p>PIP includes an executive dashboard connected to application data.</p>
+            <p>The dashboard presents information relating to:</p>
+            <ul>
+              <li>Property portfolio composition.</li>
+              <li>Occupancy.</li>
+              <li>Rental revenue.</li>
+              <li>Collections.</li>
+              <li>Outstanding arrears.</li>
+              <li>Lease expirations.</li>
+              <li>Compliance cases.</li>
+              <li>Inspection activities.</li>
+              <li>Properties requiring attention.</li>
+            </ul>
+            <p>The reporting module supports several operational and financial reports, including:</p>
+            <ul>
+              <li>Property portfolio register.</li>
+              <li>Occupancy.</li>
+              <li>Rental revenue.</li>
+              <li>Outstanding arrears.</li>
+              <li>Arrears aging.</li>
+              <li>Collections.</li>
+              <li>Lease expirations.</li>
+              <li>Rent roll.</li>
+              <li>Inspections.</li>
+              <li>Compliance.</li>
+              <li>Utilization.</li>
+              <li>Recovery performance.</li>
+              <li>Tenant statements.</li>
+            </ul>
+            <p>CSV and PDF exports are implemented.</p>
+            <p>This allows the application to provide information that can be reviewed outside the dashboard.</p>
+
+            <h2>10. The Property Intelligence Assistant</h2>
+            <p>Another interesting capability is the intelligence interface.</p>
+            <p>I wanted to explore how management could interact with the information in the system without manually navigating through multiple tables and reports.</p>
+            <p>The MVP includes a deterministic, permission-aware query assistant that responds to supported questions using live application records.</p>
+            <p>Examples include:</p>
+            <ul>
+              <li>Identifying tenants with significant outstanding balances.</li>
+              <li>Finding properties with unresolved compliance cases.</li>
+              <li>Identifying leases approaching expiry.</li>
+              <li>Reviewing properties requiring inspection.</li>
+              <li>Summarizing rental collection information.</li>
+            </ul>
+            <p>This implementation does not depend on an external large language model.</p>
+            <p>That was a deliberate decision for the MVP.</p>
+            <p>A reliable analytical interface over verified application data is preferable to an AI assistant that produces plausible but unsupported financial figures.</p>
+            <p>A more advanced natural-language intelligence layer can be introduced later with appropriate permissions, query controls and evidence tracing.</p>
+
+            <h2>11. Technical Architecture</h2>
+            <p>PIP was implemented using a modern Python and TypeScript stack.</p>
+
+            <h3>Frontend</h3>
+            <p>React, TypeScript, Vite and Material UI provide the application interface.</p>
+            <p>The frontend communicates with the backend through a versioned REST API.</p>
+            <p>The interface includes dashboard visualizations, operational tables, forms, property views and management workflows.</p>
+
+            <h3>Backend</h3>
+            <p>FastAPI provides the application API.</p>
+            <p>Business logic is separated into backend services rather than being placed entirely inside HTTP route handlers.</p>
+            <p>Pydantic handles request and response validation, while SQLAlchemy provides database access.</p>
+
+            <h3>Database</h3>
+            <p>PostgreSQL provides relational data persistence.</p>
+            <p>PostGIS is enabled to support geographical data and future spatial analysis.</p>
+            <p>Alembic manages database migrations.</p>
+
+            <h3>Redis</h3>
+            <p>Redis is included in the Docker Compose infrastructure to support background-processing and caching capabilities.</p>
+
+            <h3>Deployment</h3>
+            <p>The development environment runs using Docker Compose.</p>
+            <p>The stack includes:</p>
+            <ul>
+              <li>PostgreSQL/PostGIS.</li>
+              <li>Redis.</li>
+              <li>FastAPI backend.</li>
+              <li>React frontend.</li>
+            </ul>
+            <p>The environment is configured around Lesotho's timezone and Maloti currency.</p>
+
+            <h3>Architecture summary</h3>
+            <pre><code>React + TypeScript
+  ↓
+FastAPI REST API
+  ↓
+Business Services and Authorization
+  ↓
+SQLAlchemy
+  ↓
+PostgreSQL + PostGIS
+
+Redis provides supporting infrastructure.</code></pre>
+            <p>This modular architecture provides a foundation for extending the system without introducing unnecessary distributed-system complexity.</p>
+
+            <h2>12. Security, Access Control and Auditability</h2>
+            <p>Property and financial applications require careful treatment of user permissions and data integrity.</p>
+            <p>PIP implements:</p>
+            <ul>
+              <li>Password hashing using Argon2.</li>
+              <li>Short-lived access tokens held in frontend memory.</li>
+              <li>Refresh-token handling through HTTP-only cookies.</li>
+              <li>Backend-enforced role and permission checks.</li>
+              <li>Permission-aware frontend navigation.</li>
+              <li>Audit records for important operations.</li>
+              <li>Password changes through the user profile.</li>
+            </ul>
+            <p>The application includes separate roles for administrators, executives, property managers, finance officers, inspectors and compliance officers.</p>
+            <p>The intention is to ensure that users only access functions appropriate to their responsibilities.</p>
+            <p>Audit logging provides visibility into important operations and changes.</p>
+            <p>These capabilities are implemented in the MVP, but they should not be confused with completion of a production security certification or institutional security assessment.</p>
+
+            <h2>13. Testing and Verification</h2>
+            <p>An important part of building the application was verifying that its major capabilities actually work.</p>
+            <p>The current development verification included:</p>
+            <ul>
+              <li>Python backend compilation checks.</li>
+              <li>Frontend Vitest smoke tests.</li>
+              <li>Successful frontend production build.</li>
+              <li>API smoke tests.</li>
+              <li>Payment allocation verification.</li>
+              <li>Compliance case creation and status updates.</li>
+              <li>CSV and PDF report generation.</li>
+              <li>Playwright browser-based navigation and page smoke checks.</li>
+            </ul>
+            <p>The application was also tested through Docker Compose.</p>
+            <p>However, the project is not yet at the stage where I would claim comprehensive automated test coverage.</p>
+            <p>Full role-by-role end-to-end testing, clean-environment backend test execution and continuous integration remain priorities.</p>
+
+            <h2>14. Current MVP Limitations</h2>
+            <p>A serious engineering project should communicate what it cannot do, not just what it can.</p>
+            <p>The current version is a functional demonstration MVP, not a production-ready institutional deployment.</p>
+            <p>Important remaining work includes:</p>
+
+            <h3>Offline inspections</h3>
+            <p>The current inspection workflow operates online.</p>
+            <p>A complete offline-first system with local draft storage, queued synchronization, conflict resolution and retry handling remains to be implemented.</p>
+
+            <h3>External integrations</h3>
+            <p>The application does not yet include:</p>
+            <ul>
+              <li>Bank feed integration.</li>
+              <li>Payment gateway integration.</li>
+              <li>Automated SMS or email delivery.</li>
+              <li>Institutional single sign-on.</li>
+              <li>External ERP integration.</li>
+              <li>Production document storage infrastructure.</li>
+            </ul>
+
+            <h3>Production security</h3>
+            <p>Further work is needed around:</p>
+            <ul>
+              <li>CSRF protection.</li>
+              <li>Production cookie configuration.</li>
+              <li>Rate limiting.</li>
+              <li>Account lockout.</li>
+              <li>Secrets management.</li>
+              <li>Security scanning.</li>
+              <li>Penetration testing.</li>
+              <li>Secure file scanning.</li>
+            </ul>
+
+            <h3>Production operations</h3>
+            <p>Automated backups, restoration procedures, monitoring, centralized observability and CI/CD pipelines remain outstanding.</p>
+
+            <h3>Advanced intelligence</h3>
+            <p>The current intelligence assistant uses deterministic query patterns rather than unrestricted natural-language reasoning or predictive machine learning.</p>
+            <p>These are deliberate development boundaries, not capabilities being represented as already completed.</p>
+
+            <h2>15. Future Development Roadmap</h2>
+            <p>The project is organized around three development stages.</p>
+
+            <h3>Phase 1: Operational MVP</h3>
+            <p>The objective is to provide the foundational property, tenant, lease, financial, inspection and compliance workflows.</p>
+            <p>This is the current development stage.</p>
+
+            <h3>Phase 2: Advanced institutional operations</h3>
+            <p>Potential additions include:</p>
+            <ul>
+              <li>Full offline inspection synchronization.</li>
+              <li>Native mobile field application.</li>
+              <li>Advanced GIS property boundaries.</li>
+              <li>Bulk document ingestion.</li>
+              <li>OCR-based lease extraction.</li>
+              <li>Automated email and SMS notifications.</li>
+              <li>Approval workflows.</li>
+              <li>Tenant self-service portal.</li>
+              <li>Advanced utilization analysis.</li>
+              <li>External accounting integration.</li>
+            </ul>
+
+            <h3>Phase 3: Enterprise intelligence</h3>
+            <p>Further opportunities include:</p>
+            <ul>
+              <li>AI-assisted document intelligence.</li>
+              <li>Predictive arrears analytics.</li>
+              <li>Risk-based inspection prioritization.</li>
+              <li>Property portfolio forecasting.</li>
+              <li>Advanced executive intelligence.</li>
+              <li>ERP integration.</li>
+              <li>Enterprise business intelligence.</li>
+            </ul>
+            <p>The actual roadmap would need to be refined through engagement with the institution, its users, existing systems and operational requirements.</p>
+
+            <h2>16. Why This Project Matters to Me</h2>
+            <p>As a software engineer, I am increasingly interested in building systems that solve operational problems at an institutional level.</p>
+            <p>I enjoy backend engineering, data modelling, business process automation and building reliable systems around real-world requirements.</p>
+            <p>This project provided an opportunity to bring those interests together.</p>
+            <p>More importantly, it reinforced something I believe strongly:</p>
+            <p>Software engineering is not simply about choosing a framework and implementing features.</p>
+            <p>It involves understanding the environment in which a system will operate, identifying the problems worth solving, designing around business constraints and ensuring that the resulting application provides actual value.</p>
+            <p>I built PIP to explore how these principles could be applied to property oversight and institutional operations in Lesotho.</p>
+            <p>I am particularly interested in engaging with organizations that are exploring digital transformation, enterprise systems and business process automation.</p>
+
+            <h2>17. Explore the Working Application</h2>
+            <p>The Property Intelligence Platform is available as an independent demonstration.</p>
+            <p><strong>Live demonstration:</strong> <a href="https://propertyintelligenceplatform.onrender.com" target="_blank" rel="noopener">https://propertyintelligenceplatform.onrender.com</a></p>
+            <p>The demonstration uses fictional property, tenant, financial and inspection data.</p>
+            <p>It is not an official LNDC system, has not been commissioned or endorsed by LNDC, and does not contain confidential institutional records.</p>
+
+            <h2>18. Closing</h2>
+            <p>I believe there is significant potential for locally engineered software solutions to address operational challenges within institutions across Lesotho.</p>
+            <p>PIP is one example of what can be achieved when engineering is guided by a clearly identified business problem.</p>
+            <p>This is an ongoing initiative, and I welcome conversations with professionals, organizations and institutions interested in exploring how technology can improve property management, financial accountability and operational intelligence.</p>
+            <p><strong>Built independently in Lesotho. Designed around real operational challenges.</strong></p>
+            <p>Lauren Qokolo<br>Software Engineer<br>Backend Systems | Enterprise Software | Business Process Automation</p>
+          </article>
+        </section>
+
+        <footer class="site-footer">
+          <p>&copy; 2026 Lauren Qokolo</p>
+          <a href="../Pages/blog.html">All posts</a>
+        </footer>
+      </main>
+    </div>
+    <script src="../site.js"></script>
+  </body>
+</html>
